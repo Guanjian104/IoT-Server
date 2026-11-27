@@ -21,7 +21,8 @@ done
 mkdir -p deployments/local
 umask 077
 # 认证只走 MySQL。eco-iot 按用户名对口令。
-# root 还要看客户端号：已登记的 1_0pro、2_0_test，或观察连接 9030d6cb0305。
+# root 还要看客户端号：已登记的 1_0pro、2_0_test，或观察连接
+# 9030d6cb0305、9030d6cb0306、9030d6cb0307、9030d6cb0308。
 # 查不到行就拒绝，不再退回内置账号表。
 # precondition 必须写成空字符串。重载会留下文件里没写的旧条件，旧条件只放行 root。
 # 允许规则里，设备自己的 state/cmd/audio 仍按 device 现查；eco-iot 的旧主题和观察连接在 mqtt_acl。
@@ -94,7 +95,7 @@ authentication = [
       salt_position = suffix
     }
     precondition = ""
-    query = "SELECT password_hash, salt FROM mqtt_credential WHERE username = \${username} AND (username = 'eco-iot' OR (username = 'root' AND (\${clientid} = '9030d6cb0305' OR EXISTS (SELECT 1 FROM device WHERE sn = \${clientid} AND topic_model IN ('1_0pro', '2_0_test')))))"
+    query = "SELECT password_hash, salt FROM mqtt_credential WHERE username = \${username} AND (username = 'eco-iot' OR (username = 'root' AND (\${clientid} IN ('9030d6cb0305', '9030d6cb0306', '9030d6cb0307', '9030d6cb0308') OR EXISTS (SELECT 1 FROM device WHERE sn = \${clientid} AND topic_model IN ('1_0pro', '2_0_test')))))"
   }
 ]
 
