@@ -209,6 +209,7 @@ func ecoIoTSubscribeFilters() []string {
 		"device/+/enter",
 		"device/+/leave",
 		"device/+/scene",
+		"device/+/analyses",
 		"device/+/status",
 		"device/+/telemetry",
 		"device/event/petcollar/+",
