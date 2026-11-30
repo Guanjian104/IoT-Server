@@ -214,6 +214,7 @@ func ecoIoTSubscribeFilters() []string {
 		"device/event/petcollar/+",
 		"device/telemetry/petcollar/v2/+",
 		"horse/collar/+/state",
+		"horse/collar/" + Model20Test + "/+/state",
 		"pet/collar/+/state",
 		"pet/collar/" + Model10Pro + "/+/state",
 		"pet/collar/" + Model20Test + "/+/state",

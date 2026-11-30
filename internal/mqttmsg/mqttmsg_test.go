@@ -147,6 +147,7 @@ func TestAccessMatrix(t *testing.T) {
 		{"unknown", "", "", "publish", "pet/collar/1_0pro/9030d6cb176c/state", "deny"},
 		{"eco-iot", "", "", "subscribe", "pet/collar/1_0pro/+/state", "allow"},
 		{"eco-iot", "", "", "subscribe", "pet/collar/2_0_test/+/state", "allow"},
+		{"eco-iot", "", "", "subscribe", "horse/collar/2_0_test/+/state", "allow"},
 		{"eco-iot", "", "", "subscribe", "device/+/status", "allow"},
 		{"eco-iot", "", "", "subscribe", "cat/event", "allow"},
 		{"eco-iot", "", "", "subscribe", "$share/iot-dev/pet/collar/1_0pro/+/state", "deny"},
