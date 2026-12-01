@@ -866,4 +866,56 @@ GET /api/v1/pet/devices/{device_id}/recordings/{recording_id}
 | `wifi_scan` | 丢弃 |
 | `agora_state` | 丢弃，通话进度只看 `pet_cmd` |
 | `mic_record` | App 不能经 `/devices/<id>/command` 下发。宠翻人走第 8 节；原始分片不经过 App |
-| `speaker_play` | App 不能经 `/devices/<id>/command` 下发。只由第 7 节人翻宠在服务端发起，PCM 分片不经过 App |
+| `speaker_play` | App 不能经 `/devices/<id>/command` 下发。只由第 7 节人翻宠和第 10 节安抚音乐在服务端发起，PCM 分片不经过 App |
+
+## 10. 安抚音乐
+
+App 选好一首安抚曲后，把曲目号交给服务端。服务端查出这首曲的音频地址，按第 7 节人翻宠的同一条播放链路下到项圈：下载、转成 PCM16LE / 8 kHz / 单声道，先发 `speaker_play`，项圈 `accepted` 后再推 `preset` 分片。App 不下发 `speaker_play`，不连接 MQTT，也不拿到 PCM。
+
+曲目列表仍用已有的 `GET /api/v1/pet/soothe/tracks`。播放用下面这一条。
+
+```http
+POST /api/v1/pet/soothe/play
+Content-Type: application/json
+```
+
+带第 2 节的 `Authorization`。
+
+| 字段 | 必填 | 说明 |
+| --- | --- | --- |
+| `device_id` | 是 | 第 4 节绑定成功时的 `data.id`，也接受序列号 |
+| `track_id` | 是 | `soothe/tracks` 返回的曲目号。预设曲和当前用户自己的曲都可以 |
+
+这个请求会停到项圈接受播放。读超时按 60 秒设置。
+
+成功时 `code` 为 `0`。`data.playback` 与第 7 节人翻宠的 `playback` 相同。`data.track_id` 就是请求里的曲目号，也放在 `playback` 对应推送的 `request_id` 里。
+
+```json
+{
+  "code": 0,
+  "msg": "ok",
+  "data": {
+    "track_id": "<曲目号>",
+    "playback": {
+      "playback_id": "<播放编号>",
+      "status": "streaming",
+      "code": 0,
+      "duration_ms": 3000
+    }
+  }
+}
+```
+
+| `playback.status` | 含义 |
+| --- | --- |
+| `streaming` | 项圈已接受，服务端正在推音频 |
+| `preparing` | 命令已发出，还在等项圈确认 |
+| `ended` | 这一次已经播完 |
+| `busy` | 项圈音频被占用，`code` 为 `-11` |
+| `failed` | 下载、转码或项圈拒绝。电量过低时 `code` 为 `-12`，扬声器打不开时为 `-20` |
+| `timeout` | 项圈没有在等待时间内确认 |
+| `skipped` | 没有下发。设备服务暂时不可用时看 `reason` |
+
+不是这台设备的主人，或设备不存在，请求失败，`code` 为 `10403` 或 `10404`。曲目不存在，或这首曲没有音频地址，`code` 为 `10404`，`msg` 为「曲目不存在或音频未配置」。同一台项圈一次只播一段，上一段还没结束时 `playback.status` 为 `failed`，`reason` 为「项圈正在播放」。
+
+播放最长 30 秒，超出部分截断。进度看第 5 节的 `pet_playback:<data.id>`，补齐用 `GET /api/v1/pet/devices/<data.id>/playback-latest`。`pet_cmd` 里也会出现 `speaker_play`，页面以 `pet_playback` 为准。
