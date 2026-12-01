@@ -2,7 +2,7 @@
 
 本地 IoT 进程，Go 模块名是 `iot-server`。它服务项圈 1.0pro：设备登记、权限、MQTT 命令和状态，以及观看和通话的控制平面。配上 `IOT_SFU_ADDR` 时，同一进程在本机转发音视频。
 
-仓库使用 Go 1.27.3，并且 `GOTOOLCHAIN=local`。MQTT 主题和报文见 `docs/MQTT_IOT_PROTOCOL.md`。控制平面的请求体和错误码见 `docs/控制平面请求集.md`。
+仓库使用 Go 1.27.3，并且 `GOTOOLCHAIN=local`。设备 MQTT 报文在上一级目录的 `docs/emqx/`，1.0 Pro 见 `../docs/emqx/1.0Pro-MQTT后端对接文档.md`。给 App 的请求见 `../docs/api/App请求与连接.md`。控制平面的请求体和错误码见 `docs/控制平面请求集.md`。
 
 ## 两种启动形态
 
@@ -42,7 +42,7 @@
 
 未设置 `IOT_SFU_ADDR` 时，观看返回 `provider=test`、`connectable=false`。设置之后，开流任务会在本机 Pion SFU 上建立房间，观看接口签发最多两分钟的可连接凭证，并带上 `whep_url`。SFU 只转发 RTP，只走本机 IPv4，关闭 mDNS。`viewer:` 只能订阅，`device:` 发布公开流，`call:` 发布通话上行且不转给观看者。WHIP 和 WHEP 的 SDP 交换在 SFU 自己的监听上：`POST`、`GET`、`PUT` `/whip/{roomID}` 和 `/whep/{roomID}`。
 
-配齐 `IOT_SFU_PUBLIC_IP`、`IOT_SFU_PUBLIC_URL` 和 UDP 端口范围后，开启 `voice_call` 会建一个房间，把设备的 WHIP 地址和 10 分钟凭证放进 `cmd`，并在 202 响应的 `webrtc` 里给出对端凭证。设备地址走公网 IPv4，观看地址仍用本机监听。没有这组配置时，`voice_call` 返回 503。字段和交换顺序见 `docs/emqx/WebRTC设备对接.md`。
+配齐 `IOT_SFU_PUBLIC_IP`、`IOT_SFU_PUBLIC_URL` 和 UDP 端口范围后，开启 `voice_call` 会建一个房间，把设备的 WHIP 地址和 10 分钟凭证放进 `cmd`，并在 202 响应的 `webrtc` 里给出对端凭证。设备地址走公网 IPv4，观看地址仍用本机监听。没有这组配置时，`voice_call` 返回 503。设备侧字段和交换顺序见 `../docs/emqx/WebRTC设备对接.md`。App 侧见 `../docs/api/WebRTC-App对接.md`。
 
 ## 启动
 
