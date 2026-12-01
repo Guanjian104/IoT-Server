@@ -42,7 +42,7 @@
 
 未设置 `IOT_SFU_ADDR` 时，观看返回 `provider=test`、`connectable=false`。设置之后，开流任务会在本机 Pion SFU 上建立房间，观看接口签发最多两分钟的可连接凭证，并带上 `whep_url`。SFU 只转发 RTP，只走本机 IPv4，关闭 mDNS。`viewer:` 只能订阅，`device:` 发布公开流，`call:` 发布通话上行且不转给观看者。WHIP 和 WHEP 的 SDP 交换在 SFU 自己的监听上：`POST`、`GET`、`PUT` `/whip/{roomID}` 和 `/whep/{roomID}`。
 
-配齐 `IOT_SFU_PUBLIC_IP`、`IOT_SFU_PUBLIC_URL` 和 UDP 端口范围后，开启 `voice_call` 会建一个房间，把设备的 WHIP 地址和 10 分钟凭证放进 `cmd`，并在 202 响应的 `webrtc` 里给出对端凭证。设备地址走公网 IPv4，观看地址仍用本机监听。没有这组配置时，`voice_call` 返回 503。字段和交换顺序见 `docs/WebRTC设备对接.md`。
+配齐 `IOT_SFU_PUBLIC_IP`、`IOT_SFU_PUBLIC_URL` 和 UDP 端口范围后，开启 `voice_call` 会建一个房间，把设备的 WHIP 地址和 10 分钟凭证放进 `cmd`，并在 202 响应的 `webrtc` 里给出对端凭证。设备地址走公网 IPv4，观看地址仍用本机监听。没有这组配置时，`voice_call` 返回 503。字段和交换顺序见 `docs/emqx/WebRTC设备对接.md`。
 
 ## 启动
 
