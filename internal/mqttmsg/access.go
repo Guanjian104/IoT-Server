@@ -61,18 +61,19 @@ func ServiceClientID(instance string) string {
 
 const (
 	Model10Pro  = "1_0pro"
+	Model20     = "2_0"
 	Model20Test = "2_0_test"
 	ModelWatch  = "watch"
 )
 
 var (
-	businessTopic = regexp.MustCompile(`^pet/collar/(1_0pro|2_0_test)/([0-9a-f]{12})/(cmd|state|audio)$`)
+	businessTopic = regexp.MustCompile(`^pet/collar/(1_0pro|2_0_test|2_0)/([0-9a-f]{12})/(cmd|state|audio)$`)
 	watchState    = regexp.MustCompile(`^pet/collar/(1_0pro|2_0_test|\+)/([0-9a-f]{12}|\+)/state$`)
 )
 
 // KnownModel 判断主题代次是否已接入。watch 不对应设备报文。
 func KnownModel(model string) bool {
-	return model == Model10Pro || model == Model20Test || model == ModelWatch
+	return model == Model10Pro || model == Model20 || model == Model20Test || model == ModelWatch
 }
 
 // SplitTopic 解析项圈业务主题。kind 为 cmd、state 或 audio。
@@ -97,7 +98,7 @@ func DeviceTopic(deviceID, kind string) string {
 
 // Topic 按设备登记的代次拼出业务主题。
 func Topic(model, deviceID, kind string) string {
-	if (model != Model10Pro && model != Model20Test) || !ValidDeviceID(deviceID) {
+	if (model != Model10Pro && model != Model20 && model != Model20Test) || !ValidDeviceID(deviceID) {
 		return ""
 	}
 	switch kind {
@@ -218,8 +219,10 @@ func ecoIoTSubscribeFilters() []string {
 		"horse/collar/" + Model20Test + "/+/state",
 		"pet/collar/+/state",
 		"pet/collar/" + Model10Pro + "/+/state",
+		"pet/collar/" + Model20 + "/+/state",
 		"pet/collar/" + Model20Test + "/+/state",
 		"pet/collar/" + Model10Pro + "/+/audio",
+		"pet/collar/" + Model20 + "/+/audio",
 		"pet/collar/" + Model20Test + "/+/audio",
 	}
 }
@@ -252,7 +255,7 @@ func ecoIoTPublish(topic string) bool {
 		return true
 	case len(parts) == 4 && parts[0] == "device" && parts[2] == "archive" && parts[3] == "clear" && parts[1] != "":
 		return true
-	case len(parts) == 5 && parts[0] == "pet" && parts[1] == "collar" && (parts[4] == "cmd" || parts[4] == "audio") && (parts[2] == Model10Pro || parts[2] == Model20Test) && ValidDeviceID(parts[3]):
+	case len(parts) == 5 && parts[0] == "pet" && parts[1] == "collar" && (parts[4] == "cmd" || parts[4] == "audio") && (parts[2] == Model10Pro || parts[2] == Model20 || parts[2] == Model20Test) && ValidDeviceID(parts[3]):
 		return true
 	default:
 		return false

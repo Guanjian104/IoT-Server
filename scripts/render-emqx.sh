@@ -21,7 +21,7 @@ done
 mkdir -p deployments/local
 umask 077
 # 认证只走 MySQL。eco-iot 按用户名对口令。
-# root 还要看客户端号：已登记的 1_0pro、2_0_test，或观察连接
+# root 还要看客户端号：已登记的 1_0pro、2_0、2_0_test，或观察连接
 # 9030d6cb0305、9030d6cb0306、9030d6cb0307、9030d6cb0308。
 # 查不到行就拒绝，不再退回内置账号表。
 # precondition 必须写成空字符串。重载会留下文件里没写的旧条件，旧条件只放行 root。
@@ -95,7 +95,7 @@ authentication = [
       salt_position = suffix
     }
     precondition = ""
-    query = "SELECT password_hash, salt FROM mqtt_credential WHERE username = \${username} AND (username = 'eco-iot' OR (username = 'root' AND (\${clientid} IN ('9030d6cb0305', '9030d6cb0306', '9030d6cb0307', '9030d6cb0308') OR EXISTS (SELECT 1 FROM device WHERE sn = \${clientid} AND topic_model IN ('1_0pro', '2_0_test')))))"
+    query = "SELECT password_hash, salt FROM mqtt_credential WHERE username = \${username} AND (username = 'eco-iot' OR (username = 'root' AND (\${clientid} IN ('9030d6cb0305', '9030d6cb0306', '9030d6cb0307', '9030d6cb0308') OR EXISTS (SELECT 1 FROM device WHERE sn = \${clientid} AND topic_model IN ('1_0pro', '2_0', '2_0_test')))))"
   }
 ]
 
@@ -118,7 +118,7 @@ authorization {
       password = "${IOT_EMQX_DEVICE_DB_PASSWORD}"
       pool_size = 2
       query_timeout = "5s"
-      query = "SELECT 'allow' AS permission, 'publish' AS action, CONCAT('pet/collar/', d.topic_model, '/', d.sn, '/state') AS topic FROM device AS d INNER JOIN (SELECT \${username} AS username, \${clientid} AS clientid) AS gate ON d.sn = gate.clientid WHERE d.topic_model IN ('1_0pro', '2_0_test') UNION ALL SELECT 'allow', 'subscribe', CONCAT('pet/collar/', d.topic_model, '/', d.sn, '/cmd') FROM device AS d INNER JOIN (SELECT \${username} AS username, \${clientid} AS clientid) AS gate ON d.sn = gate.clientid WHERE d.topic_model IN ('1_0pro', '2_0_test') UNION ALL SELECT 'allow', 'publish', CONCAT('pet/collar/', d.topic_model, '/', d.sn, '/audio') FROM device AS d INNER JOIN (SELECT \${username} AS username, \${clientid} AS clientid) AS gate ON d.sn = gate.clientid WHERE d.topic_model IN ('1_0pro', '2_0_test') UNION ALL SELECT 'allow', 'subscribe', CONCAT('pet/collar/', d.topic_model, '/', d.sn, '/audio') FROM device AS d INNER JOIN (SELECT \${username} AS username, \${clientid} AS clientid) AS gate ON d.sn = gate.clientid WHERE d.topic_model IN ('1_0pro', '2_0_test') UNION ALL SELECT 'allow', 'publish', CONCAT('pet/collar/', d.topic_model, '/', d.sn, '/cmd') FROM device AS d INNER JOIN (SELECT \${username} AS username, \${clientid} AS clientid) AS gate ON gate.username = 'eco-iot' WHERE d.topic_model IN ('1_0pro', '2_0_test') UNION ALL SELECT 'allow', 'publish', CONCAT('pet/collar/', d.topic_model, '/', d.sn, '/audio') FROM device AS d INNER JOIN (SELECT \${username} AS username, \${clientid} AS clientid) AS gate ON gate.username = 'eco-iot' WHERE d.topic_model IN ('1_0pro', '2_0_test') UNION ALL SELECT a.permission, a.action, a.topic FROM mqtt_acl AS a INNER JOIN (SELECT \${username} AS username, \${clientid} AS clientid) AS gate ON a.username = gate.username AND (a.clientid = '' OR a.clientid = gate.clientid)"
+      query = "SELECT 'allow' AS permission, 'publish' AS action, CONCAT('pet/collar/', d.topic_model, '/', d.sn, '/state') AS topic FROM device AS d INNER JOIN (SELECT \${username} AS username, \${clientid} AS clientid) AS gate ON d.sn = gate.clientid WHERE d.topic_model IN ('1_0pro', '2_0', '2_0_test') UNION ALL SELECT 'allow', 'subscribe', CONCAT('pet/collar/', d.topic_model, '/', d.sn, '/cmd') FROM device AS d INNER JOIN (SELECT \${username} AS username, \${clientid} AS clientid) AS gate ON d.sn = gate.clientid WHERE d.topic_model IN ('1_0pro', '2_0', '2_0_test') UNION ALL SELECT 'allow', 'publish', CONCAT('pet/collar/', d.topic_model, '/', d.sn, '/audio') FROM device AS d INNER JOIN (SELECT \${username} AS username, \${clientid} AS clientid) AS gate ON d.sn = gate.clientid WHERE d.topic_model IN ('1_0pro', '2_0', '2_0_test') UNION ALL SELECT 'allow', 'subscribe', CONCAT('pet/collar/', d.topic_model, '/', d.sn, '/audio') FROM device AS d INNER JOIN (SELECT \${username} AS username, \${clientid} AS clientid) AS gate ON d.sn = gate.clientid WHERE d.topic_model IN ('1_0pro', '2_0', '2_0_test') UNION ALL SELECT 'allow', 'publish', CONCAT('pet/collar/', d.topic_model, '/', d.sn, '/cmd') FROM device AS d INNER JOIN (SELECT \${username} AS username, \${clientid} AS clientid) AS gate ON gate.username = 'eco-iot' WHERE d.topic_model IN ('1_0pro', '2_0', '2_0_test') UNION ALL SELECT 'allow', 'publish', CONCAT('pet/collar/', d.topic_model, '/', d.sn, '/audio') FROM device AS d INNER JOIN (SELECT \${username} AS username, \${clientid} AS clientid) AS gate ON gate.username = 'eco-iot' WHERE d.topic_model IN ('1_0pro', '2_0', '2_0_test') UNION ALL SELECT a.permission, a.action, a.topic FROM mqtt_acl AS a INNER JOIN (SELECT \${username} AS username, \${clientid} AS clientid) AS gate ON a.username = gate.username AND (a.clientid = '' OR a.clientid = gate.clientid)"
     }
   ]
 }
